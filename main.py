@@ -18,6 +18,8 @@ def main() -> None:
     # sentence-ending punctuation inside the line.
     if LINE.count(".") != 1 or not LINE.endswith("."):
         raise ValueError("entry must be exactly one sentence")
+    if any(mark in LINE for mark in "!?"):
+        raise ValueError("entry must not contain a second sentence")
 
     os.makedirs("/output", exist_ok=True)
     path = "/output/entry.txt"
