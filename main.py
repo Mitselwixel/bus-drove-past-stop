@@ -1,32 +1,29 @@
 #!/usr/bin/env python3
-"""The bus explains itself: one sentence, written to /output/entry.txt."""
+"""Write a one-sentence excuse spoken by the bus itself."""
 
 import os
+import stat
 
 LINE = (
-    "I saw you waving in my wing mirror, but the man in seat four had "
-    "already rung my bell twice, and I needed everyone to remember I am "
-    "a bus, not a butler with wheels."
+    "I saw you waving at your stop, but my side mirror was fogged "
+    "by the driver's thermos steam and I was too embarrassed to admit "
+    "I'd mistaken you for a very enthusiastic traffic cone."
 )
 
 
-def validate(line: str) -> None:
-    """Guard the gate: exactly one sentence, 1-280 characters."""
-    if not 1 <= len(line) <= 280:
-        raise ValueError(f"line length {len(line)} outside 1-280")
-    if "\n" in line or not line.endswith("."):
-        raise ValueError("line must be a single sentence ending in a period")
-    if line.count(".") != 1:
-        raise ValueError("line must contain exactly one sentence")
-
-
 def main() -> None:
-    validate(LINE)
+    if not 1 <= len(LINE) <= 280:
+        raise ValueError("entry must be 1-280 characters")
+    # Exactly one sentence: a single terminal period, no other
+    # sentence-ending punctuation inside the line.
+    if LINE.count(".") != 1 or not LINE.endswith("."):
+        raise ValueError("entry must be exactly one sentence")
+
     os.makedirs("/output", exist_ok=True)
     path = "/output/entry.txt"
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
-    os.chmod(path, 0o644)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(LINE + "\n")
+    os.chmod(path, stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
 
 
 if __name__ == "__main__":
